@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><title>周任务耐久度</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Interactive comparison of how many agentic coding tasks the three $20 AI subscriptions (Google AI Pro with Antigravity CLI and Gemini Helium, Claude Pro with Claude Code and Sonnet 5.5, ChatGPT Plus with Codex and GPT-6.2 Sol) can finish per week, with thinking-effort levels matched by the Artificial Analysis Coding Agent Index. Adjustable target index, quota and task-size assumptions, bar, line and scatter charts, data tables and sources. Also known as AI coding plan usage limit comparison.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one column. Controls bar, three plan cards, three charts, tier table, editable data table, notes, sources. */
+:root{
+  --bg:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666;
+  --grid:#e7e7e7; --axis:#c2c2c2; --hair:rgba(11,11,11,.10); --band:rgba(11,11,11,.05); --warn:#b45309;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894;
+  --font:Inter,system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --display:"Space Grotesk",Inter,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+    --grid:#303030; --axis:#474747; --hair:rgba(255,255,255,.10); --band:rgba(255,255,255,.06); --warn:#f0a050;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+  --grid:#303030; --axis:#474747; --hair:rgba(255,255,255,.10); --band:rgba(255,255,255,.06); --warn:#f0a050;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);
+  padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px;min-width:0}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(26px,4.4vw,38px);line-height:1.2;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.3}
+h3{font-size:15px}
+p{margin:0}
+a{color:inherit;text-underline-offset:3px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.lede{color:var(--ink2);max-width:64ch}
+.verdict{font-size:16px;max-width:72ch}
+.verdict small{display:block;color:var(--ink2);font-size:13.5px;margin-top:6px}
+.verdict small.warn{color:var(--warn)}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 28px;
+  padding:16px;background:var(--surface);border:1px solid var(--hair);border-radius:10px;align-items:end}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label,.ctl .lab{font-size:12.5px;color:var(--ink2)}
+.ctl output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ctl .note{font-size:12px;color:var(--ink2);min-height:1.4em}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{font:inherit;font-size:13.5px;background:transparent;color:var(--ink);border:0;padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--axis)}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.hit:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--ink);margin:0}
+.reset{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--axis);border-radius:8px;padding:6px 12px;cursor:pointer;width:max-content}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:16px;min-width:0}
+.card h3{display:flex;gap:8px;align-items:baseline}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
+.plan{color:var(--ink2);font-size:13px;margin-top:2px}
+.tierline{margin-top:10px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.tierline b{font-weight:600}
+.tierline span{color:var(--ink2)}
+.big{font:600 44px/1.1 var(--display);margin-top:12px;font-variant-numeric:tabular-nums}
+.big span{font:400 14px var(--font);color:var(--ink2);margin-left:4px}
+.rng{color:var(--ink2);font-size:12.5px;margin-top:4px}
+.card dl{margin:14px 0 0;display:grid;gap:6px}
+.card dl div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;border-top:1px solid var(--grid);padding-top:6px}
+.card dt{color:var(--ink2)}
+.card dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+
+.panel{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:16px;min-width:0}
+.panel>p.sub{color:var(--ink2);font-size:13.5px;margin:4px 0 12px;max-width:72ch}
+.chart{position:relative;min-width:0}
+.chart svg{display:block;max-width:100%;height:auto;touch-action:pan-y}
+.tk{fill:var(--ink2);font:11px var(--font)}
+.tk2{fill:var(--ink2);font:10.5px var(--font)}
+.lb{fill:var(--ink);font:600 12px var(--font);font-variant-numeric:tabular-nums}
+.nm{fill:var(--ink);font:500 12.5px var(--font)}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{stroke:var(--axis);stroke-width:1}
+.mk{stroke:var(--ink2);stroke-width:1}
+.band{fill:var(--band)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend .g{color:var(--ink2)}
+.tip{position:absolute;display:none;pointer-events:none;background:var(--surface);color:var(--ink);
+  border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;
+  box-shadow:0 4px 16px rgba(0,0,0,.14);z-index:5;max-width:270px}
+.tip b{font-weight:600}
+.tip .tr{display:flex;align-items:center;gap:6px}
+.tip .tr i{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
+.tip .tr b{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}
+.tip .mu{color:var(--ink2)}
+
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1100px;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:middle}
+th{font-weight:500;color:var(--ink2);font-size:12.5px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.grp th{border-bottom:1px solid var(--axis);padding-top:0}
+input.num,select.sel{font:inherit;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink);
+  border:1px solid var(--axis);border-radius:6px;padding:4px 6px}
+input.num{width:76px;text-align:right}
+select.sel{max-width:130px}
+.t2 td,.t3 td{white-space:nowrap}
+.t2{min-width:640px}
+.t3{min-width:720px}
+.t3 tr.on td{background:var(--band)}
+.t3 tr.on td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
+.t3 tr.on td.k{font-weight:600}
+.pick{font:inherit;font-size:12.5px;color:var(--ink);background:transparent;border:1px solid var(--axis);border-radius:6px;padding:3px 10px;cursor:pointer}
+.pick[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.est{color:var(--warn)}
+.term{border-bottom:1px dotted var(--ink2);cursor:help}
+.term:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+#termTip{position:fixed;display:none;z-index:50;max-width:280px;padding:8px 10px;border-radius:8px;font-size:12.5px;line-height:1.5;
+  background:var(--surface);color:var(--ink);border:1px solid var(--axis);box-shadow:0 4px 16px rgba(0,0,0,.14);pointer-events:none;font-weight:400}
+.dom{color:var(--ink2);font-weight:400;font-size:12px;margin-left:6px}
+.qa{display:flex;flex-direction:column}
+.qa details{border-top:1px solid var(--grid)}
+.qa details:last-of-type{border-bottom:1px solid var(--grid)}
+.qa summary{cursor:pointer;padding:12px 4px;font-weight:600;font-size:14.5px;list-style:none;display:flex;gap:10px;align-items:baseline}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"+";flex:none;width:1em;color:var(--ink2);font-weight:400}
+.qa details[open] summary::before{content:"−"}
+.qa summary:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.qa .ans{padding:0 4px 14px calc(4px + 1em + 10px);display:grid;gap:8px;max-width:78ch;font-size:14px}
+.qa .ans p+p{margin-top:0}
+.qahead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.hint{font-size:12.5px;color:var(--ink2);margin-top:8px;max-width:78ch}
+.notes{margin:8px 0 0;padding-left:1.2em;display:grid;gap:8px;max-width:78ch}
+.notes li::marker{color:var(--ink2)}
+.src{margin:8px 0 0;padding-left:1.4em;display:grid;gap:6px;font-size:13.5px;max-width:80ch}
+.src span{color:var(--ink2)}
+@media (max-width:520px){.big{font-size:38px}}
+@media (prefers-reduced-motion:no-preference){.card,.panel{transition:border-color .15s}}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <p class="eyebrow">2026-12-20 · 御三家 $20 档 · Coding Agent</p>
+    <h1>周任务耐久度：$20 订阅每周能跑多少个任务</h1>
+    <p class="lede">三个 $20 订阅，各自用自家的 <span class="term" tabindex="0" data-t="agent">Coding Agent</span> 和模型。先按 Artificial Analysis 的 <span class="term" tabindex="0" data-t="cai">Coding Agent Index</span>（测的是“Coding Agent + 模型”整体）把三家的思考强度对齐到同一能力档，再用 AA 在各家 CLI 里实测的每任务成本，估算每周能完成多少个任务。数字是估算，下面每个假设都能改。</p>
+    <p class="verdict" id="verdict"></p>
+  </header>
+
+  <section class="controls" aria-label="参数">
+    <div class="ctl">
+      <label for="tgt">能力对齐：目标 <span class="term" tabindex="0" data-t="cai">Coding Agent Index</span> <output id="tgtV">47</output></label>
+      <input type="range" id="tgt" min="14" max="58" step="1" value="47">
+      <span class="note" id="tgtNote"></span>
+    </div>
+    <div class="ctl">
+      <span class="lab" id="scLab"><span class="term" tabindex="0" data-t="weekly">周额度</span>口径（实测账号的中间一半）</span>
+      <div class="seg" role="radiogroup" aria-labelledby="scLab" id="seg">
+        <button role="radio" data-sc="low" aria-checked="false">保守</button>
+        <button role="radio" data-sc="mid" aria-checked="true">中位</button>
+        <button role="radio" data-sc="high" aria-checked="false">乐观</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="size"><span class="term" tabindex="0" data-t="size">任务规模</span>：基准任务的 <output id="sizeV">1.0×</output></label>
+      <input type="range" id="size" min="0.5" max="5" step="0.5" value="1">
+    </div>
+    <div class="ctl">
+      <label for="sess">每周用掉几个 <span class="term" tabindex="0" data-t="window">5 小时窗口</span> <output id="sessV">5</output></label>
+      <input type="range" id="sess" min="1" max="14" step="1" value="5">
+    </div>
+    <div class="ctl"><button class="reset" id="reset" type="button">恢复默认假设</button></div>
+  </section>
+
+  <section class="cards" id="cards" aria-label="三个组合的周任务数"></section>
+
+  <section class="panel">
+    <h2>每周能完成的任务数</h2>
+    <p class="sub">每个组合用的是离目标指数最近、且没有被取代的档位，周额度全部用完时的任务数。黑色横线是实测账号中间一半的范围。悬停或点按查看明细。</p>
+    <div class="chart" id="barsHost"><div id="bars"></div><div class="tip"></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>能力和吞吐的取舍：每个<span class="term" tabindex="0" data-t="effort">思考强度</span>一个点</h2>
+    <p class="sub">横轴是 AA Coding Agent Index v2.1，纵轴是每周任务数（对数刻度）。每家一条线，沿线往右是更高的思考强度。灰带是目标指数 ±2.5，落在带里的点能力相近。带环的点是当前选用的档位，淡色的点是被取代的档位，虚线是 Claude Code 里的 Sonnet 5.5。点按任意一个点可以查看明细。</p>
+    <div class="legend" id="scLegend"></div>
+    <div class="chart" id="scHost"><div id="sc"></div><div class="tip"></div></div>
+    <p class="hint">所有点的成本、用时和 token 都是 AA 在各家 CLI 里实测并公布的数字，没有估算。在 Claude Code 里，Opus 5.5 和 Sonnet 5.5 都只测了 medium 和 max 两档。</p>
+  </section>
+
+  <section class="panel">
+    <h2>按使用节奏看：每周用掉几个 5 小时窗口</h2>
+    <p class="sub">每个窗口有自己的额度，周额度封顶后曲线变平。Claude Pro 的 5 小时窗口最小但周上限最宽，Google AI Pro 的周上限只够约 4 个窗口。</p>
+    <div class="chart" id="linesHost"><div id="lines"></div><div class="tip"></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>所有<span class="term" tabindex="0" data-t="effort">思考强度</span>档位</h2>
+    <p class="sub">散点图的数据，全部来自 AA 的 Coding Agent Index 页面。点“选用”可以手动换某个组合的档位，上面的卡片和图表会一起更新。标有“<span class="term" tabindex="0" data-t="dom">被取代</span>”的档位不参与自动对齐。周任务数按当前的周额度口径和任务规模算。</p>
+    <div class="tablewrap">
+      <table class="t3">
+        <thead><tr><th>组合</th><th>模型 · <span class="term" tabindex="0" data-t="effort">思考强度</span></th><th class="n"><span class="term" tabindex="0" data-t="cai">Coding Agent Index</span></th><th class="n">每任务成本 $</th><th class="n">每任务用时 分钟</th><th class="n">每任务 <span class="term" tabindex="0" data-t="token">token</span>（百万）</th><th class="n">周任务数</th><th></th></tr></thead>
+        <tbody id="ladBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>数据表与可编辑假设</h2>
+    <p class="sub">改任何一个输入框，上面所有卡片和图表会一起更新。改周额度会把口径切到“自定义”，换档位会把成本和用时重置为该档的数值。</p>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead>
+          <tr class="grp"><th colspan="2"></th><th colspan="5">假设（可改）</th><th colspan="4">结果</th><th></th></tr>
+          <tr>
+            <th>组合</th><th>订阅</th>
+            <th><span class="term" tabindex="0" data-t="effort">思考强度</span></th><th class="n"><span class="term" tabindex="0" data-t="weekly">周额度</span>（<span class="term" tabindex="0" data-t="apiprice">API 标价</span> $）</th><th class="n">每任务成本 $</th><th class="n"><span class="term" tabindex="0" data-t="wcap">周上限窗口数</span></th><th class="n">每任务用时 分钟</th>
+            <th class="n">周任务数</th><th class="n"><span class="term" tabindex="0" data-t="range">范围</span></th><th class="n">每窗口任务数</th><th class="n"><span class="term" tabindex="0" data-t="hours">基准任务总用时</span> 小时</th>
+            <th class="n"><span class="term" tabindex="0" data-t="cai">Coding Agent Index</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>为什么默认不用 Sonnet 5.5 max 来比较</h2>
+    <p class="sub">这个比较要的是能力相近的档位。AA 在 Claude Code 里只测了 Sonnet 5.5 的 medium 和 max 两档，哪一档都不在默认目标 47 附近，而且 max 的代价很大。下表是 AA 在各家 CLI 里实测的结果。</p>
+    <div class="tablewrap">
+      <table class="t2">
+        <thead><tr><th>组合（思考强度）</th><th class="n">Coding Agent Index</th><th class="n">FrontierCode-AA 2.0</th><th class="n">Terminal-Bench 4.1</th><th class="n">SWE-Atlas-QnA-AA</th><th class="n">每任务成本</th><th class="n">每任务用时</th><th class="n">每任务 token</th></tr></thead>
+        <tbody>
+          <tr><td><b>Antigravity CLI · Helium（high，默认）</b></td><td class="n">47</td><td class="n">35</td><td class="n">60</td><td class="n">46</td><td class="n">$1.27</td><td class="n">13.8 分钟</td><td class="n">4.83M</td></tr>
+          <tr><td><b>Codex · GPT-6.2 Sol（high，默认）</b></td><td class="n">47</td><td class="n">38</td><td class="n">54</td><td class="n">51</td><td class="n">$0.76</td><td class="n">10.6 分钟</td><td class="n">2.96M</td></tr>
+          <tr><td><b>Claude Code · Opus 5.5（medium，默认）</b></td><td class="n">47</td><td class="n">26</td><td class="n">54</td><td class="n">60</td><td class="n">$1.88</td><td class="n">17.4 分钟</td><td class="n">2.8M</td></tr>
+          <tr><td>Claude Code · Sonnet 5.5（max）</td><td class="n">56</td><td class="n">39</td><td class="n">66</td><td class="n">64</td><td class="n">$11.40</td><td class="n">1.4 小时</td><td class="n">26.4M</td></tr>
+          <tr><td>Claude Code · Sonnet 5.5（medium）</td><td class="n">29</td><td class="n">12</td><td class="n">34</td><td class="n">42</td><td class="n">$0.63</td><td class="n">11.1 分钟</td><td class="n">1.75M</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><b>max 的能力超出了这个比较的范围。</b>Sonnet 5.5 max 是 56，比默认目标 47 高 9 分，三项分数也都高于 Opus 5.5 medium。拿它去和 47 分的 Helium high、Sol high 比，是用更强的东西比更弱的东西。</li>
+      <li><b>max 的代价按任务算很大。</b>每任务 $11.40，是 Sol high 的 15.0 倍、Helium high 的 9.0 倍、Opus 5.5 medium 的 6.1 倍。用时 84 分钟，是 Opus medium 的 4.8 倍。token 2640 万，是 Opus medium 的 9.4 倍。多出来的 9 分是用这些换的，所以周任务数只有约 18。</li>
+      <li><b>另一档 medium 又太弱。</b>Sonnet 5.5 medium 只有 29，比目标低 18 分，FrontierCode 只有 12，不能代表同一能力档。</li>
+      <li><b>Opus 5.5 medium 正好是 47。</b>每任务 $1.88，和 Helium high（$1.27）、Sol high（$0.76）在同一个量级。Claude Pro 的周额度本来就是以 Opus 为主测出来的，口径也更一致。它的短板是 FrontierCode 只有 26，低于 Helium high（35）和 Sol high（38）。</li>
+      <li><b>想看 Sonnet 5.5 max 的结果。</b>把顶部的目标指数拉到 56，Claude 会自动切到它。也可以在下面的档位表里手动选用，图里的虚线就是 Sonnet 5.5 的两档。</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="qahead"><h2>Q&amp;A</h2><button class="reset" id="qaToggle" type="button">全部展开</button></div>
+    <div class="qa" id="qa">
+      <details open><summary>三个组合是怎么对齐到同一能力档的？</summary><div class="ans"><p>顶部的目标指数决定对齐点，默认是 47。每个组合先去掉<span class="term" tabindex="0" data-t="dom">被取代</span>的档位，再取 <span class="term" tabindex="0" data-t="cai">Coding Agent Index</span> 最接近目标的一档。</p><p>“被取代”指同一个组合里有分数更高、每任务成本却不高于它的档位。例如 Codex 的 Sol max（49，$1.22）被 Sol xhigh（50，$0.90）取代。这样选出的档位，比它分数更高的档位一定完成更少的任务。</p><p>47 分正好有三个现成的选择：Helium high、Sol high、Opus 5.5 medium。也可以在档位表里手动换档。</p></div></details>
+      <details open><summary>每周任务数是怎么算出来的？</summary><div class="ans"><p>周额度（折算成 <span class="term" tabindex="0" data-t="apiprice">API 标价</span>的美元）除以所选档位的每任务成本。例如 Sol high：$137 ÷ $0.76 ≈ 180 个。</p><p>成本是 AA 在各家命令行工具里实测的数字，已含缓存折扣。“任务”指 AA 的<span class="term" tabindex="0" data-t="task">基准任务</span>，不是真实的 PR 或工单，所以绝对数只能当量级，三家之间的比例更可靠。<span class="term" tabindex="0" data-t="size">任务规模</span>滑块用来换算更大或更小的任务。</p></div></details>
+      <details><summary>为什么 Claude Code 用 Opus 5.5 medium，而不是 Sonnet 5.5？</summary><div class="ans"><p>Sonnet 5.5 在 Claude Code 里只测了 medium（29）和 max（56），都离 47 很远，max 每任务还要 $11.40、84 分钟、2640 万 <span class="term" tabindex="0" data-t="token">token</span>。Opus 5.5 medium 正好 47 分，每任务 $1.88。详细对比见上面的分项表。</p><p>Claude Pro 的周额度也是以 Opus 为主测出来的，用 Opus 的成本去配它更一致。把目标拉到 56，Claude 会自动换成 Sonnet 5.5 max。</p></div></details>
+      <details><summary>周额度的数字从哪里来，可信吗？</summary><div class="ans"><p>来自第三方网关 Wokey 在真实账号上的测量：Claude Pro $205/周（49 个账号）、ChatGPT Plus $137/周（211 个账号）、Google AI Pro $121/周。三家都没有官方公布。保守、中位、乐观三个口径取的是实测账号中间一半的范围。</p><p>有三点需要留意：Google AI Pro 的数字测于 Neon 和 Hydrogen，Helium 没有单独测过，这里按 1 倍权重估算；Claude Pro 的另一份测量约 $163/周；Codex Plus 在一周内从 $53 涨到 $137，账号间差距也最大。</p></div></details>
+      <details><summary>订阅额度真的和 API 标价成正比吗？缓存怎么算？</summary><div class="ans"><p>这是目前最大的未知数。本页假设两者成正比，三家都没有公布具体算法。</p><p>编程智能体的 token 绝大部分是<span class="term" tabindex="0" data-t="cache">缓存读取</span>。AA 的成本已含缓存折扣（命中率 Helium 95%、Claude Code 94%、Codex 97%），但订阅额度是否同样打折没有公布，实际结果可能与页面有明显偏差。</p></div></details>
+      <details><summary>5 小时窗口和周上限是什么关系？</summary><div class="ans"><p>每个<span class="term" tabindex="0" data-t="window">5 小时窗口</span>有自己的额度，用完要等下一个窗口；此外还有一个每周总上限。周上限相当于多少个窗口，各家不同：Claude Pro 约 7.5 个，ChatGPT Plus 约 6.3 个，Google AI Pro 约 4.0 个。每周用掉的窗口数超过这个数后，再多也不会多跑任务，对应折线图里的拐点。</p></div></details>
+      <details><summary>Mypriors 的数据用在了哪里？</summary><div class="ans"><p>Mypriors 的 Plan subsidies 页没有这三个 $20 订阅，所以没有用来估额度。它的 Opus 5.5 页给出 Claude Pro 约为 API 标价的 59 倍，按每月 4.33 周折算约 $270/周，与 Wokey 的 $205 同一量级，可作旁证。</p><p>它的 FrontierCode 2.0 榜单里，每任务订阅成本是 Helium xhigh $0.024、Sol max $0.057，Helium 比 Sol 便宜；AA 在命令行里的实测则相反（Sol xhigh $0.90、Helium xhigh $1.72）。两者的档位和任务不同，页面也没说明假设的订阅，这个分歧没有解决，本页沿用 AA 的 Coding Agent 数据。</p></div></details>
+      <details><summary>用时是什么意思？</summary><div class="ans"><p>AA 在各家命令行里测得的每任务平均耗时，不含人的等待和思考。<span class="term" tabindex="0" data-t="hours">基准任务总用时</span>是按这个耗时，把一周额度全部用完所需的累计时间，不是日历时间。</p></div></details>
+      <details><summary>这些数据多久会过时？</summary><div class="ans"><p>页面数据读取于 12 月 20 日。Helium 在 12 月 18 日才上线，Google 在 12 月 1 日调整过 Carbon 的权重，论坛上已有额度异常下降的反馈。OpenAI 从 12 月 14 日起让 ChatGPT 和 Codex 共用额度，聊天也会消耗 Codex 额度。</p><p>这些变化都会让周额度偏离表里的数字，可以在上面的数据表里直接修改。</p></div></details>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>来源</h2>
+    <ol class="src">
+      <li><a href="https://artificialanalysis.ai/agents/coding-agents/comparisons/antigravity-cli-vs-claude-code">artificialanalysis.ai · Antigravity CLI vs Claude Code</a> <span>Coding Agent Index v2.1：Helium 各档、Claude Code 各档（含 Sonnet 5.5、Opus 5.5）的指数、成本、用时、token</span></li>
+      <li><a href="https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex">artificialanalysis.ai · Claude Code vs Codex</a> <span>Codex 各档（含 GPT-6.2 Sol）的指数、成本、用时、token</span></li>
+      <li><a href="https://wokey.ai/claude-pro-limits">Wokey · Claude Pro</a> <span>$205/周，窗口 $27，约 7.5 个窗口，49 个账号</span></li>
+      <li><a href="https://wokey.ai/codex-usage-limits">Wokey · Codex</a> <span>ChatGPT Plus $137/周，约 6.3 个窗口，211 个账号；<a href="https://wokey.ai/antigravity-limits">Wokey · Antigravity</a> Google AI Pro $121/周，$30/窗口，约 4.0 个窗口</span></li>
+      <li><a href="https://mypriors.com/models/claude-opus-5.5">mypriors.com · Opus 5.5</a> <span>Claude Pro 约为 API 标价的 59 倍（旁证）；<a href="https://mypriors.com/benchmarks/frontiercode-2.0-main">FrontierCode 2.0 榜单</a>的每任务订阅成本</span></li>
+      <li><a href="https://autorouter.com/blog/claude-code-pricing">Autorouter · Claude Code 定价</a> <span>另一份 Claude Pro 实测，约 $163/周</span></li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var SC={low:{gem:112,cla:193,gpt:99},mid:{gem:121,cla:205,gpt:137},high:{gem:127,cla:213,gpt:168}};
+var C=[
+ {id:'gem',agent:'Antigravity CLI',short:'Helium',plan:'Google AI Pro',price:'$19.99',windows:4.0,col:'var(--s1)'},
+ {id:'cla',agent:'Claude Code',short:'Claude',plan:'Claude Pro',price:'$20',windows:7.5,col:'var(--s2)'},
+ {id:'gpt',agent:'Codex',short:'Sol',plan:'ChatGPT Plus',price:'$20',windows:6.3,col:'var(--s3)'}
+];
+/* AA Coding Agent Index v2.1, read 2026-12-20.
+   [key, model, short model, effort, index, cost per task $, minutes per task, tokens per task (M), reference-only] */
+var RAW={
+ gem:[['low','Gemini Helium','Helium','low',14,0.22,3.9,0.65],
+      ['medium','Gemini Helium','Helium','medium',34,0.63,8.3,2.28],
+      ['high','Gemini Helium','Helium','high',47,1.27,13.8,4.83],
+      ['xhigh','Gemini Helium','Helium','xhigh',50,1.72,15.7,6.3]],
+ cla:[['opus-medium','Claude Opus 5.5','Opus 5.5','medium',47,1.88,17.4,2.8],
+      ['opus-max','Claude Opus 5.5','Opus 5.5','max',58,12.61,66,15.9],
+      ['medium','Claude Sonnet 5.5','Sonnet 5.5','medium',29,0.63,11.1,1.75],
+      ['max','Claude Sonnet 5.5','Sonnet 5.5','max',56,11.40,84,26.4]],
+ gpt:[['low','GPT-6.2 Sol','Sol','low',37,0.33,7.2,1.31],
+      ['medium','GPT-6.2 Sol','Sol','medium',45,0.57,8.4,2.28],
+      ['high','GPT-6.2 Sol','Sol','high',47,0.76,10.6,2.96],
+      ['xhigh','GPT-6.2 Sol','Sol','xhigh',50,0.90,12.6,3.26],
+      ['max','GPT-6.2 Sol','Sol','max',49,1.22,17.5,4.25]]
+};
+var LAD={};
+C.forEach(function(c){LAD[c.id]=RAW[c.id].map(function(q){
+  return {key:q[0],model:q[1],m:q[2],eff:q[3],score:q[4],cost:q[5],min:q[6],tok:q[7],ref:q[1]!==RAW[c.id][0][1]}})});
+C.forEach(function(c){LAD[c.id].forEach(function(t){t.dom=LAD[c.id].some(function(o){return o!==t&&((o.score>t.score&&o.cost<=t.cost)||(o.score===t.score&&o.cost<t.cost))})})});
+var TERMS={
+ cai:'Coding Agent Index：Artificial Analysis 对“Coding Agent + 模型”整体的评分（v2.1），由 FrontierCode-AA 2.0、Terminal-Bench 4.1、SWE-Atlas-QnA-AA 三项组成，在各家自己的命令行工具里实测。',
+ agent:'Coding Agent：在终端里读写代码、运行命令并自动完成任务的程序，例如 Claude Code、Codex、Antigravity CLI。',
+ effort:'思考强度：模型回答前投入多少推理。常见档位从低到高是 low、medium、high、xhigh、max。越高通常越准，也越慢、越贵。',
+ window:'5 小时窗口：订阅额度按 5 小时滚动计算，每个窗口有自己的上限。此外还有一个每周总上限。',
+ wcap:'周上限窗口数：每周总上限相当于多少个 5 小时窗口的额度。',
+ weekly:'周额度：一周内订阅最多能用掉的量，折算成按 API 标价计费的美元。来自第三方网关对真实账号的测量，不是官方公布值。',
+ apiprice:'API 标价：各家公开的按 token 计费的价格。把用量折算成美元，才能把不同订阅放在同一把尺上比较。',
+ cache:'缓存读取：重复发送的上下文命中缓存时按折扣价计费。编程智能体每一轮都会重发大量上下文，所以绝大部分 token 是缓存读取。',
+ token:'token：模型处理文本的计量单位，约等于半个到一个汉字，或四分之三个英文单词。',
+ task:'基准任务：AA 测评里的一个编程任务，不是真实的 PR 或工单。三家用同一把尺，所以比例比绝对数更可靠。',
+ size:'任务规模：真实任务比基准任务大或小的倍数。2× 表示每个任务的成本翻倍，周任务数减半。',
+ range:'范围：测量到的账号里，中间一半账号的周额度区间（四分位距）换算出的周任务数。',
+ hours:'基准任务总用时：按 AA 实测的每任务用时，把一周额度全部用完所需的累计耗时，不是日历时间。',
+ dom:'被取代：同一个组合里有分数更高、每任务成本不高于它的档位，所以不参与自动对齐。'
+};
+function tm(k,t){return '<span class="term" tabindex="0" data-t="'+k+'">'+t+'</span>'}
+var S,E={},P={};
+function tier(id){return LAD[id].filter(function(t){return t.key===E[id]})[0]}
+function applyTier(id){var t=tier(id);P[id].cost=t.cost;P[id].min=t.min}
+function pickTiers(){C.forEach(function(c){var best=null,bd=1e9;
+  LAD[c.id].forEach(function(t){if(t.dom)return;var d=Math.abs(t.score-S.target);if(d<bd-1e-9){bd=d;best=t}});
+  E[c.id]=best.key;applyTier(c.id)})}
+function resetAll(){S={scenario:'mid',size:1,sessions:5,target:47,manual:false};
+  C.forEach(function(c){P[c.id]={weekly:SC[S.scenario][c.id],cost:0,windows:c.windows,min:0}});pickTiers()}
+resetAll();
+function dn(r){return r.c.agent+' · '+r.t.model}
+
+function f(n){return !isFinite(n)?'–':n>=100?String(Math.round(n)):n.toFixed(1)}
+function sc1(n){return String(+n.toFixed(1))}
+function nice(max,n){n=n||5;if(!(max>0))max=1;var raw=max/n,mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  var st=[1,2,2.5,5,10].map(function(m){return m*mag}).filter(function(s){return max/s<=n})[0]||mag*10;
+  var k=Math.ceil(max/st-1e-9),out=[];for(var i=0;i<=k;i++)out.push(+(i*st).toFixed(6));return out}
+
+function calc(c){
+  var p=P[c.id],t=tier(c.id),unit=Math.max(p.cost,0.01)*S.size,win=p.weekly/Math.max(p.windows,0.1)/unit;
+  return {c:c,p:p,t:t,unit:unit,wk:p.weekly/unit,win:win,
+    pat:Math.min(S.sessions,p.windows)*win,
+    rng:S.scenario==='custom'?null:[SC.low[c.id]/unit,SC.high[c.id]/unit],
+    hours:p.weekly/unit*p.min/60,
+    at:function(n){return Math.min(n,p.windows)*win}};
+}
+
+/* tooltip helpers */
+function tip(host,html,e){var t=host.querySelector('.tip');t.innerHTML=html;t.style.display='block';
+  var r=host.getBoundingClientRect(),x=e.clientX-r.left+14,y=e.clientY-r.top+14,w=t.offsetWidth,h=t.offsetHeight;
+  if(x+w>r.width)x=e.clientX-r.left-w-14;if(x<0)x=4;if(y+h>r.height)y=r.height-h-4;if(y<0)y=4;
+  t.style.left=x+'px';t.style.top=y+'px'}
+function untip(host){host.querySelector('.tip').style.display='none'}
+
+/* cards + verdict */
+function renderCards(R){
+  $('#cards').innerHTML=R.map(function(r){var d=r.t.score-S.target;return '<article class="card" style="--c:'+r.c.col+'">'+
+   '<h3><span class="sw"></span>'+dn(r)+'</h3>'+
+   '<p class="plan">'+r.c.plan+' · '+r.c.price+'/月</p>'+
+   '<p class="tierline"><b>'+r.t.m+' '+r.t.eff+' 档</b><span>Coding Agent Index '+sc1(r.t.score)+'（'+(d>=0?'+':'−')+Math.abs(d).toFixed(0)+' 对目标）</span></p>'+
+   '<p class="big">'+f(r.wk)+'<span>个任务/周</span></p>'+
+   '<p class="rng">'+(r.rng?tm('range','实测账号范围')+' '+f(r.rng[0])+'–'+f(r.rng[1]):'自定义额度')+'</p>'+
+   '<dl><div><dt>每任务成本</dt><dd>$'+r.p.cost.toFixed(2)+'</dd></div>'+
+   '<div><dt>'+tm('token','每任务 token')+'</dt><dd>'+r.t.tok+'M</dd></div>'+
+   '<div><dt>'+tm('window','每个 5 小时窗口')+'</dt><dd>'+f(r.win)+'</dd></div>'+
+   '<div><dt>每周 '+S.sessions+' 个窗口</dt><dd>'+f(r.pat)+'</dd></div>'+
+   '<div><dt>'+tm('wcap','周上限相当于')+'</dt><dd>'+r.p.windows+' 个窗口</dd></div>'+
+   '<div><dt>'+tm('hours','基准任务总用时')+'</dt><dd>'+f(r.hours)+' 小时</dd></div></dl></article>'}).join('');
+  var s=R.slice().sort(function(a,b){return b.wk-a.wk});
+  function nm(r){return r.c.agent+' '+r.t.m+' '+r.t.eff+'（'+sc1(r.t.score)+'）'}
+  var sco=R.map(function(r){return r.t.score}),spread=Math.max.apply(0,sco)-Math.min.apply(0,sco);
+  var far=R.filter(function(r){return Math.abs(r.t.score-S.target)>3});
+  var w=R.map(function(r){return r.p.weekly}),k=R.map(function(r){return r.p.cost});
+  var wr=Math.max.apply(0,w)/Math.min.apply(0,w),kr=Math.max.apply(0,k)/Math.min.apply(0,k);
+  var warn=far.map(function(r){var d=Math.abs(r.t.score-S.target).toFixed(0),
+      alt=LAD[r.c.id].filter(function(t){return t.model!==r.t.model&&Math.abs(t.score-S.target)<Math.abs(r.t.score-S.target)&&Math.abs(t.score-S.target)<=3}).sort(function(a,b){return Math.abs(a.score-S.target)-Math.abs(b.score-S.target)})[0],
+      txt=r.t.m+' 在 '+r.c.agent+' 里没有接近目标的档位，最近的 '+r.t.eff+'（'+sc1(r.t.score)+'）'+(r.t.score<S.target?'低于':'高于')+'目标 '+d+' 分，这一项不算严格的同档比较';
+    if(alt)txt+='。同一个 CLI 里的 '+alt.m+' '+alt.eff+'（'+sc1(alt.score)+'）更接近，每周约 '+f(r.p.weekly/(alt.cost*S.size))+' 个任务（页面下方可以选用）';
+    return txt});
+  $('#verdict').innerHTML='能力对齐到 Coding Agent Index ≈'+S.target+'：'+nm(s[0])+' 每周约 '+f(s[0].wk)+' 个任务，'+nm(s[1])+' 约 '+f(s[1].wk)+'，'+nm(s[2])+' 约 '+f(s[2].wk)+'。第一名是第二名的 '+(s[0].wk/s[1].wk).toFixed(1)+' 倍。'+
+   '<small>三个档位的指数相差 '+spread.toFixed(0)+' 分。三家周额度（按 API 标价折算）最高和最低只差 '+wr.toFixed(1)+' 倍，每任务成本最高和最低差 '+kr.toFixed(1)+' 倍。拉开差距的主要是每个任务烧多少 token。</small>'+
+   (warn.length?'<small class="warn">'+warn.join('；')+'。</small>':'');
+}
+
+/* chart 1: bars with range whiskers */
+function bars(R){
+  var host=$('#barsHost'),W=Math.max(300,Math.floor(host.clientWidth)),rowH=64,top=6,bot=30,ml=2,mr=64,H=top+rowH*R.length+bot;
+  var mx=Math.max.apply(0,R.map(function(r){return Math.max(r.wk,r.rng?r.rng[1]:0)}))*1.04;
+  var tk=nice(mx),xm=tk[tk.length-1],px=function(v){return ml+v/xm*(W-ml-mr)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="三个组合的每周任务数条形图，数据见下方表格">';
+  tk.forEach(function(v){s+='<line class="gl" x1="'+px(v)+'" x2="'+px(v)+'" y1="'+top+'" y2="'+(H-bot)+'"/><text class="tk" x="'+px(v)+'" y="'+(H-10)+'" text-anchor="middle">'+v+'</text>'});
+  s+='<line class="ax" x1="'+px(0)+'" x2="'+px(0)+'" y1="'+top+'" y2="'+(H-bot)+'"/>';
+  R.forEach(function(r,i){
+    var y0=top+i*rowH,by=y0+24,bh=18,x1=px(r.wk),rad=4;
+    s+='<text class="nm" x="'+ml+'" y="'+(y0+16)+'">'+dn(r)+' · '+r.t.eff+'（'+sc1(r.t.score)+'）</text>';
+    s+='<path d="M'+px(0)+','+by+'H'+Math.max(px(0)+rad,x1-rad)+'Q'+x1+','+by+' '+x1+','+(by+rad)+'V'+(by+bh-rad)+'Q'+x1+','+(by+bh)+' '+Math.max(px(0)+rad,x1-rad)+','+(by+bh)+'H'+px(0)+'Z" fill="'+r.c.col+'"/>';
+    var endX=x1;
+    if(r.rng){var a=px(r.rng[0]),b=px(r.rng[1]),cy=by+bh/2;endX=Math.max(x1,b);
+      s+='<g stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"><line x1="'+a+'" x2="'+b+'" y1="'+cy+'" y2="'+cy+'"/><line x1="'+a+'" x2="'+a+'" y1="'+(cy-5)+'" y2="'+(cy+5)+'"/><line x1="'+b+'" x2="'+b+'" y1="'+(cy-5)+'" y2="'+(cy+5)+'"/></g>';}
+    s+='<text class="lb" x="'+(endX+8)+'" y="'+(by+bh/2+4)+'">'+f(r.wk)+'</text>';
+    s+='<rect class="hit" data-i="'+i+'" x="0" y="'+y0+'" width="'+W+'" height="'+rowH+'" fill="transparent"/>';
+  });
+  s+='</svg>';
+  $('#bars').innerHTML=s;
+  var svg=$('#bars svg');
+  function show(e){var t=e.target.closest&&e.target.closest('[data-i]');if(!t)return;var r=R[+t.getAttribute('data-i')];
+    tip(host,'<b>'+dn(r)+'</b><div class="mu">'+r.c.plan+' '+r.c.price+'/月 · '+r.t.eff+' 档，Coding Agent Index '+sc1(r.t.score)+'</div>'+
+      '<div class="tr"><i style="background:'+r.c.col+'"></i>周任务数<b>'+f(r.wk)+'</b></div>'+
+      (r.rng?'<div class="tr">实测范围<b>'+f(r.rng[0])+'–'+f(r.rng[1])+'</b></div>':'')+
+      '<div class="tr">周额度（API 标价）<b>$'+r.p.weekly+'</b></div>'+
+      '<div class="tr">每任务成本<b>$'+r.p.cost.toFixed(2)+'</b></div>'+
+      '<div class="tr">每 5 小时窗口<b>'+f(r.win)+' 个任务</b></div>',e)}
+  svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);svg.addEventListener('pointerleave',function(){untip(host)});
+}
+
+/* chart 2: tasks vs sessions */
+function lines(R){
+  var host=$('#linesHost'),W=Math.max(300,Math.floor(host.clientWidth)),H=300,ml=42,mr=W<520?88:116,mt=20,mb=40,NM=14;
+  var yt=nice(Math.max.apply(0,R.map(function(r){return r.at(NM)}))*1.05),ym=yt[yt.length-1];
+  var px=function(n){return ml+n/NM*(W-ml-mr)},py=function(v){return mt+(1-v/ym)*(H-mt-mb)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="每周用掉的 5 小时窗口数与周任务数的折线图，数据见上方表格">';
+  yt.forEach(function(v){s+='<line class="gl" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+py(v)+'" y2="'+py(v)+'"/><text class="tk" x="'+(ml-8)+'" y="'+(py(v)+4)+'" text-anchor="end">'+v+'</text>'});
+  for(var n=0;n<=NM;n+=2)s+='<text class="tk" x="'+px(n)+'" y="'+(H-mb+16)+'" text-anchor="middle">'+n+'</text>';
+  s+='<text class="tk" x="'+((ml+W-mr)/2)+'" y="'+(H-6)+'" text-anchor="middle">每周用掉的 5 小时窗口数</text>';
+  s+='<text class="tk" x="'+ml+'" y="'+(mt-8)+'">任务/周</text>';
+  s+='<line class="ax" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+py(0)+'" y2="'+py(0)+'"/>';
+  var mk=Math.min(S.sessions,NM);
+  s+='<line class="mk" stroke-dasharray="4 4" x1="'+px(mk)+'" x2="'+px(mk)+'" y1="'+mt+'" y2="'+py(0)+'"/>';
+  s+='<text class="tk" x="'+(px(mk)+(px(mk)>W/2?-6:6))+'" y="'+(mt+10)+'" text-anchor="'+(px(mk)>W/2?'end':'start')+'">当前节奏：'+S.sessions+' 个窗口</text>';
+  R.forEach(function(r){var w=Math.min(r.p.windows,NM);
+    s+='<path d="M'+px(0)+','+py(0)+'L'+px(w)+','+py(r.at(w))+'L'+px(NM)+','+py(r.at(NM))+'" fill="none" stroke="'+r.c.col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    s+='<circle cx="'+px(mk)+'" cy="'+py(r.at(mk))+'" r="4.5" fill="'+r.c.col+'" stroke="var(--surface)" stroke-width="2"/>';});
+  var lab=R.map(function(r){return {r:r,y:py(r.at(NM))+4}}).sort(function(a,b){return a.y-b.y});
+  for(var i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<15)lab[i].y=lab[i-1].y+15;
+  lab.forEach(function(l){s+='<circle cx="'+px(NM)+'" cy="'+py(l.r.at(NM))+'" r="4" fill="'+l.r.c.col+'" stroke="var(--surface)" stroke-width="2"/><text class="lb" x="'+(px(NM)+10)+'" y="'+l.y+'">'+l.r.t.m+' '+f(l.r.at(NM))+'</text>'});
+  s+='<line id="hvl" class="mk" x1="0" x2="0" y1="'+mt+'" y2="'+py(0)+'" style="display:none"/>';
+  R.forEach(function(r,i){s+='<circle class="hvd" data-i="'+i+'" r="5.5" fill="'+r.c.col+'" stroke="var(--surface)" stroke-width="2" style="display:none"/>'});
+  s+='<rect class="ov" x="'+ml+'" y="'+mt+'" width="'+(W-ml-mr)+'" height="'+(H-mt-mb)+'" fill="transparent"/></svg>';
+  $('#lines').innerHTML=s;
+  var svg=$('#lines svg'),hvl=svg.querySelector('#hvl'),ds=svg.querySelectorAll('.hvd');
+  function mv(e){var rc=svg.getBoundingClientRect(),x=(e.clientX-rc.left)*(W/rc.width),n=Math.round((x-ml)/(W-ml-mr)*NM);n=Math.max(0,Math.min(NM,n));
+    hvl.style.display='';hvl.setAttribute('x1',px(n));hvl.setAttribute('x2',px(n));
+    ds.forEach(function(d,i){d.style.display='';d.setAttribute('cx',px(n));d.setAttribute('cy',py(R[i].at(n)))});
+    tip(host,'<b>每周 '+n+' 个 5 小时窗口</b>'+R.map(function(r){var v=r.at(n);
+      return '<div class="tr"><i style="background:'+r.c.col+'"></i>'+r.t.m+' '+r.t.eff+'<b>'+f(v)+(n>=r.p.windows&&n>0?' · 已封顶':'')+'</b></div>'}).join(''),e)}
+  svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);
+  svg.addEventListener('pointerleave',function(){hvl.style.display='none';ds.forEach(function(d){d.style.display='none'});untip(host)});
+}
+
+/* chart 3: every tier, capability vs throughput, log y */
+function scatter(){
+  var host=$('#scHost'),W=Math.max(300,Math.floor(host.clientWidth)),H=Math.round(Math.min(430,Math.max(340,W*.6))),ml=48,mr=18,mt=30,mb=44,X0=10,X1=62;
+  var pts=[];
+  C.forEach(function(c){LAD[c.id].forEach(function(t){var sel=E[c.id]===t.key,cost=sel?P[c.id].cost:t.cost;
+    pts.push({c:c,t:t,sel:sel,cost:cost,v:P[c.id].weekly/(Math.max(cost,0.01)*S.size)})})});
+  var vs=pts.map(function(p){return p.v}),lo=Math.floor(Math.log10(Math.min.apply(0,vs))),hi=Math.ceil(Math.log10(Math.max.apply(0,vs)));
+  if(hi<=lo)hi=lo+1;
+  var px=function(x){return ml+(x-X0)/(X1-X0)*(W-ml-mr)},py=function(v){return mt+(1-(Math.log10(v)-lo)/(hi-lo))*(H-mt-mb)};
+  var bl=Math.max(X0,S.target-2.5),br=Math.min(X1,S.target+2.5);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Coding Agent Index 与每周任务数的散点图，数据见下方所有档位表">';
+  s+='<rect class="band" x="'+px(bl)+'" y="'+mt+'" width="'+(px(br)-px(bl))+'" height="'+(H-mt-mb)+'"/>';
+  s+='<text class="tk" x="'+px(Math.min(Math.max(S.target,X0+4),X1-4))+'" y="'+(mt-10)+'" text-anchor="middle">目标 ≈'+S.target+'</text>';
+  for(var e=lo;e<=hi;e++){var v=Math.pow(10,e);s+='<line class="gl" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+py(v)+'" y2="'+py(v)+'"/><text class="tk" x="'+(ml-8)+'" y="'+(py(v)+4)+'" text-anchor="end">'+v+'</text>'}
+  [10,20,30,40,50,60].forEach(function(x){s+='<text class="tk" x="'+px(x)+'" y="'+(H-mb+16)+'" text-anchor="middle">'+x+'</text>'});
+  s+='<text class="tk" x="'+((ml+W-mr)/2)+'" y="'+(H-6)+'" text-anchor="middle">AA Coding Agent Index v2.1（越高越强）</text>';
+  s+='<text class="tk" x="'+ml+'" y="'+(mt-10)+'">任务/周（对数）</text>';
+  s+='<line class="ax" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+py(Math.pow(10,lo))+'" y2="'+py(Math.pow(10,lo))+'"/>';
+  C.forEach(function(c){[false,true].forEach(function(ref){
+    var q=pts.filter(function(p){return p.c.id===c.id&&p.t.ref===ref}).sort(function(a,b){return a.t.score-b.t.score});
+    if(q.length>1)s+='<polyline fill="none" stroke="'+c.col+'" stroke-width="1.5" opacity=".7"'+(ref?' stroke-dasharray="5 4"':'')+' points="'+q.map(function(p){return px(p.t.score)+','+py(p.v)}).join(' ')+'"/>'})});
+  pts.forEach(function(p){var cx=px(p.t.score),cy=py(p.v),op=p.t.dom&&!p.sel?' opacity=".4"':'';
+    if(p.t.ref)s+='<circle cx="'+cx+'" cy="'+cy+'" r="4.5" fill="var(--surface)" stroke="'+p.c.col+'" stroke-width="2.5"'+op+'/>';
+    else s+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+p.c.col+'" stroke="var(--surface)" stroke-width="2"'+op+'/>';
+    if(p.sel)s+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="none" stroke="var(--ink)" stroke-width="1.5"/>'});
+  pts.forEach(function(p){if(!p.sel)return;var cx=px(p.t.score),cy=py(p.v),txt=(W<520?p.t.m:p.t.m+' '+p.t.eff)+' · '+f(p.v),left=cx+14+txt.length*7>W-mr+6;
+    s+='<text class="lb" x="'+(left?cx-14:cx+14)+'" y="'+(cy+4)+'" text-anchor="'+(left?'end':'start')+'">'+txt+'</text>'});
+  pts.forEach(function(p,i){s+='<circle class="hit" data-i="'+i+'" cx="'+px(p.t.score)+'" cy="'+py(p.v)+'" r="13" fill="transparent"/>'});
+  s+='</svg>';
+  $('#sc').innerHTML=s;
+  var svg=$('#sc svg');
+  function show(e){var t=e.target.closest&&e.target.closest('[data-i]');if(!t){untip(host);return}var p=pts[+t.getAttribute('data-i')];
+    tip(host,'<b>'+p.c.agent+' · '+p.t.model+'</b><div class="mu">思考强度 '+p.t.eff+(p.sel?' · 当前选用':'')+(p.t.dom?' · 被取代':'')+'</div>'+
+     '<div class="tr"><i style="background:'+p.c.col+'"></i>周任务数<b>'+f(p.v)+'</b></div>'+
+     '<div class="tr">Coding Agent Index<b>'+sc1(p.t.score)+'</b></div>'+
+     '<div class="tr">每任务成本<b>$'+p.cost.toFixed(2)+'</b></div>'+
+     '<div class="tr">每任务用时<b>'+(p.sel?P[p.c.id].min:p.t.min)+' 分钟</b></div>'+
+     '<div class="tr">每任务 token<b>'+p.t.tok+'M</b></div>',e)}
+  svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);svg.addEventListener('pointerleave',function(){untip(host)});
+}
+
+/* tier table */
+function buildLad(){
+  var h='';
+  C.forEach(function(c){LAD[c.id].forEach(function(t){var k=c.id+'-'+t.key;
+    h+='<tr id="lr-'+k+'"><td><span class="sw" style="--c:'+c.col+';margin-right:8px"></span>'+c.agent+'</td><td class="k">'+t.m+' '+t.eff+(t.dom?'<span class="dom">'+tm('dom','被取代')+'</span>':'')+'</td>'+
+      '<td class="n">'+t.score+'</td><td class="n" id="lc-'+k+'"></td><td class="n">'+t.min+'</td><td class="n">'+t.tok+'</td><td class="n" id="lw-'+k+'"></td>'+
+      '<td><button class="pick" type="button" data-id="'+c.id+'" data-key="'+t.key+'" id="lb-'+k+'" aria-pressed="false">选用</button></td></tr>'})});
+  $('#ladBody').innerHTML=h;
+  $('#ladBody').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.pick');if(!b)return;
+    E[b.dataset.id]=b.dataset.key;applyTier(b.dataset.id);S.manual=true;update()});
+}
+function ladOut(){C.forEach(function(c){LAD[c.id].forEach(function(t){var k=c.id+'-'+t.key,sel=E[c.id]===t.key,cost=sel?P[c.id].cost:t.cost;
+  $('#lc-'+k).textContent=cost.toFixed(2);
+  $('#lw-'+k).textContent=f(P[c.id].weekly/(Math.max(cost,0.01)*S.size));
+  $('#lr-'+k).className=sel?'on':'';
+  var b=$('#lb-'+k);b.setAttribute('aria-pressed',String(sel));b.textContent=sel?'已选用':'选用'})})}
+
+/* editable table */
+function buildTable(){
+  $('#tbody').innerHTML=C.map(function(c){var id=c.id;
+    function inp(k,step){return '<input class="num" type="number" inputmode="decimal" min="0" step="'+step+'" id="in-'+id+'-'+k+'" data-id="'+id+'" data-k="'+k+'" aria-label="'+c.short+' '+k+'">'}
+    var sel='<select class="sel" id="in-'+id+'-eff" data-id="'+id+'" data-k="eff" aria-label="'+c.short+' 档位">'+LAD[id].map(function(t){return '<option value="'+t.key+'">'+t.m+' '+t.eff+(t.dom?'（被取代）':'')+' · '+t.score+'</option>'}).join('')+'</select>';
+    return '<tr><td><span class="sw" style="--c:'+c.col+';margin-right:8px"></span>'+c.agent+'</td><td>'+c.plan+' '+c.price+'</td>'+
+     '<td>'+sel+'</td><td class="n">'+inp('weekly',1)+'</td><td class="n">'+inp('cost',0.01)+'</td><td class="n">'+inp('windows',0.1)+'</td><td class="n">'+inp('min',0.1)+'</td>'+
+     '<td class="n" id="o-'+id+'-wk"></td><td class="n" id="o-'+id+'-rng"></td><td class="n" id="o-'+id+'-win"></td><td class="n" id="o-'+id+'-h"></td><td class="n" id="o-'+id+'-sc"></td></tr>'}).join('');
+  $('#tbody').addEventListener('input',function(e){var t=e.target;if(!t.dataset||!t.dataset.k)return;
+    if(t.dataset.k==='eff'){E[t.dataset.id]=t.value;applyTier(t.dataset.id);S.manual=true;update();return}
+    var v=parseFloat(t.value);if(!(v>0))return;P[t.dataset.id][t.dataset.k]=v;
+    if(t.dataset.k==='weekly'){S.scenario='custom';syncSeg()}
+    update()});
+}
+function syncInputs(){C.forEach(function(c){['weekly','cost','windows','min','eff'].forEach(function(k){var el=$('#in-'+c.id+'-'+k);if(!el||document.activeElement===el)return;
+  el.value=k==='eff'?E[c.id]:P[c.id][k]})})}
+function syncSeg(){document.querySelectorAll('#seg button').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.sc===S.scenario))})}
+function tableOut(R){R.forEach(function(r){var id=r.c.id;
+  $('#o-'+id+'-wk').textContent=f(r.wk);
+  $('#o-'+id+'-rng').textContent=r.rng?f(r.rng[0])+'–'+f(r.rng[1]):'–';
+  $('#o-'+id+'-win').textContent=f(r.win);
+  $('#o-'+id+'-h').textContent=f(r.hours);
+  $('#o-'+id+'-sc').textContent=sc1(r.t.score)})}
+
+function legend(){$('#scLegend').innerHTML=C.map(function(c){return '<span><i style="background:'+c.col+'"></i>'+c.agent+' · '+c.short+'</span>'}).join('')+
+  '<span class="g">◎ 当前选用的档位</span><span class="g">○ 虚线：Claude Code 里的 Sonnet 5.5</span>'}
+
+function syncTarget(){$('#tgt').value=S.target;$('#tgtV').textContent=S.target;
+  $('#tgtNote').textContent=S.manual?'已手动选档，拖动滑块会重新按指数对齐':'每个组合自动取指数最接近、且没有被取代的档位'}
+
+function update(){var R=C.map(calc);renderCards(R);bars(R);scatter();lines(R);ladOut();tableOut(R);syncInputs();syncTarget()}
+
+/* controls */
+$('#tgt').addEventListener('input',function(e){S.target=parseInt(e.target.value,10);S.manual=false;pickTiers();update()});
+document.querySelectorAll('#seg button').forEach(function(b){b.addEventListener('click',function(){S.scenario=b.dataset.sc;C.forEach(function(c){P[c.id].weekly=SC[S.scenario][c.id]});syncSeg();update()})});
+$('#size').addEventListener('input',function(e){S.size=parseFloat(e.target.value);$('#sizeV').textContent=S.size.toFixed(1)+'×';update()});
+$('#sess').addEventListener('input',function(e){S.sessions=parseInt(e.target.value,10);$('#sessV').textContent=S.sessions;update()});
+$('#reset').addEventListener('click',function(){resetAll();$('#size').value=1;$('#sess').value=5;$('#sizeV').textContent='1.0×';$('#sessV').textContent='5';syncSeg();update()});
+
+buildLad();buildTable();legend();update();
+(function(){var tp=document.createElement('div');tp.id='termTip';tp.setAttribute('role','tooltip');document.body.appendChild(tp);var cur=null;
+  function show(el){var t=TERMS[el.getAttribute('data-t')];if(!t)return;cur=el;tp.textContent=t;tp.style.display='block';tp.style.left='0px';tp.style.top='0px';
+    var r=el.getBoundingClientRect(),w=tp.offsetWidth,h=tp.offsetHeight,x=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8),y=r.bottom+8;
+    if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-8);tp.style.left=x+'px';tp.style.top=y+'px'}
+  function hide(){cur=null;tp.style.display='none'}
+  document.addEventListener('pointerover',function(e){var el=e.target.closest&&e.target.closest('.term');if(el)show(el)});
+  document.addEventListener('pointerout',function(e){if(e.pointerType==='touch')return;var el=e.target.closest&&e.target.closest('.term');if(el)hide()});
+  document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('.term');if(!el)hide()});
+  document.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest('.term');if(el)show(el)});
+  document.addEventListener('focusout',hide);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
+  window.addEventListener('scroll',hide,true);
+  var qt=$('#qaToggle');qt.addEventListener('click',function(){var ds=document.querySelectorAll('#qa details'),open=qt.textContent==='全部展开';
+    ds.forEach(function(d){d.open=open});qt.textContent=open?'全部收起':'全部展开'});
+})();
+var lastW=$('.wrap').clientWidth,raf=0;
+if(window.ResizeObserver){new ResizeObserver(function(){var w=$('.wrap').clientWidth;if(w===lastW)return;lastW=w;cancelAnimationFrame(raf);raf=requestAnimationFrame(update)}).observe($('.wrap'))}
+else window.addEventListener('resize',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(update)});
+})();
+
+</script>
+</body></html>
